@@ -1,0 +1,66 @@
+{
+  "fixture_id": "VAL-003",
+  "category": "valid_bill",
+  "scenario_description": "Synthetic bill with arrears, fuel adjustments, negative adjustments, rebates/credits, and named other charges.",
+  "is_synthetic": true,
+  "verification_methodology": "Hand calculation: (2300 - 2000) * 1 = 300 units; 5000.00 + 200.00 + 800.00 + 150.25 - 50.10 + 25.00 + 1000.00 + 35.00 + 65.00 - 125.15 = 7100.00.",
+  "rounding_tolerance": "0.00",
+  "input_bill": {
+    "provider": "SYNTHETIC_DISCO_A",
+    "reference_number": "00010020030003",
+    "consumer_name": "Synthetic Consumer C",
+    "meter_number": "00090003",
+    "solar_net_metering": false,
+    "billing_period": {
+      "billing_month": "2026-10",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-30",
+      "billing_days": 30,
+      "issue_date": "2026-10-02",
+      "due_date": "2026-10-17"
+    },
+    "meter_readings": {
+      "previous_reading": "2000",
+      "current_reading": "2300",
+      "meter_multiplier": "1",
+      "units_billed": "300"
+    },
+    "amounts": {
+      "energy_charges": "5000.00",
+      "fixed_charges": "200.00",
+      "taxes": "800.00",
+      "fuel_adjustments": "150.25",
+      "adjustments": "-50.10",
+      "other_adjustments": "25.00",
+      "arrears": "1000.00",
+      "rebates_or_credits": "125.15",
+      "other_charges": {
+        "tv_fee": "35.00",
+        "nj_surcharge": "65.00"
+      },
+      "amount_payable": "7100.00",
+      "currency": "PKR"
+    }
+  },
+  "expected_validation": {
+    "status": "VALID",
+    "error_codes": [],
+    "warning_codes": [],
+    "missing_required_fields": [],
+    "confirmation_fields": []
+  },
+  "expected_reconciliation": {
+    "overall_status": "RECONCILED",
+    "meter_status": "MATCH",
+    "consumption_status": "MATCH",
+    "bill_arithmetic_status": "MATCH",
+    "calculated_consumption": "300",
+    "consumption_discrepancy": "0",
+    "expected_bill_total": "7100.00",
+    "bill_total_discrepancy": "0.00",
+    "discrepancy_categories": [],
+    "missing_information": [],
+    "unverifiable_items": [],
+    "has_verified_discrepancy": false
+  }
+}

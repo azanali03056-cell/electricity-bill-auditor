@@ -1,0 +1,58 @@
+{
+  "fixture_id": "INV-001",
+  "category": "invalid_bill",
+  "scenario_description": "Negative previous reading and zero meter multiplier.",
+  "is_synthetic": true,
+  "verification_methodology": "previous_reading=-5 fails >= 0 check; meter_multiplier=0 fails > 0 check. Amounts taxes=-25 fails >= 0 check. UNITS_MISMATCH is not emitted because the negative reading prevents the consumption comparison. UNEXPLAINED_AMOUNT_DIFFERENCE warning because component sum (5000+200-25+0+0=5175) < 6000.",
+  "rounding_tolerance": "0.00",
+  "input_bill": {
+    "provider": "SYNTHETIC_DISCO_A",
+    "reference_number": "00010020030011",
+    "meter_number": "00090011",
+    "solar_net_metering": false,
+    "billing_period": {
+      "billing_month": "2026-10",
+      "start_date": "2026-09-01",
+      "end_date": "2026-10-01",
+      "billing_days": 30,
+      "issue_date": "2026-10-03",
+      "due_date": "2026-10-18"
+    },
+    "meter_readings": {
+      "previous_reading": "-5",
+      "current_reading": "12968",
+      "meter_multiplier": "0",
+      "units_billed": "428"
+    },
+    "amounts": {
+      "energy_charges": "5000.00",
+      "fixed_charges": "200.00",
+      "taxes": "-25.00",
+      "arrears": "0.00",
+      "adjustments": "0.00",
+      "amount_payable": "6000.00",
+      "currency": "PKR"
+    }
+  },
+  "expected_validation": {
+    "status": "INVALID",
+    "error_codes": ["NEGATIVE_PREVIOUS_READING", "INVALID_METER_MULTIPLIER", "NEGATIVE_TAXES"],
+    "warning_codes": ["UNEXPLAINED_AMOUNT_DIFFERENCE"],
+    "missing_required_fields": [],
+    "confirmation_fields": []
+  },
+  "expected_reconciliation": {
+    "overall_status": "DISCREPANCY_FOUND",
+    "meter_status": "MISMATCH",
+    "consumption_status": "MISMATCH",
+    "bill_arithmetic_status": "MISMATCH",
+    "calculated_consumption": null,
+    "consumption_discrepancy": null,
+    "expected_bill_total": null,
+    "bill_total_discrepancy": null,
+    "discrepancy_categories": ["METER_READING_INCONSISTENCY", "AMOUNT_INCONSISTENCY"],
+    "missing_information": [],
+    "unverifiable_items": [],
+    "has_verified_discrepancy": true
+  }
+}

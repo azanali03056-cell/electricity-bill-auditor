@@ -15,3 +15,9 @@ coverage/
 uploads/
 private-fixtures/
 .DS_Store
+
+# Generated Python packaging metadata
+*.egg-info/
+
+# TypeScript incremental build cache
+*.tsbuildinfo

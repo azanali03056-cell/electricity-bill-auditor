@@ -1,0 +1,58 @@
+{
+  "fixture_id": "EDGE-001",
+  "category": "edge_cases",
+  "scenario_description": "Zero consumption (same reading) with zero energy charges and consistent arithmetic.",
+  "is_synthetic": true,
+  "verification_methodology": "Hand calculation: (12540 - 12540) * 1 = 0 units; 0.00 + 200.00 + 50.00 + 0.00 + 0.00 = 250.00.",
+  "rounding_tolerance": "0.00",
+  "input_bill": {
+    "provider": "SYNTHETIC_DISCO_A",
+    "reference_number": "00010020030013",
+    "meter_number": "00090013",
+    "solar_net_metering": false,
+    "billing_period": {
+      "billing_month": "2026-10",
+      "start_date": "2026-09-01",
+      "end_date": "2026-10-01",
+      "billing_days": 30,
+      "issue_date": "2026-10-03",
+      "due_date": "2026-10-18"
+    },
+    "meter_readings": {
+      "previous_reading": "12540",
+      "current_reading": "12540",
+      "meter_multiplier": "1",
+      "units_billed": "0"
+    },
+    "amounts": {
+      "energy_charges": "0.00",
+      "fixed_charges": "200.00",
+      "taxes": "50.00",
+      "arrears": "0.00",
+      "adjustments": "0.00",
+      "amount_payable": "250.00",
+      "currency": "PKR"
+    }
+  },
+  "expected_validation": {
+    "status": "VALID",
+    "error_codes": [],
+    "warning_codes": [],
+    "missing_required_fields": [],
+    "confirmation_fields": []
+  },
+  "expected_reconciliation": {
+    "overall_status": "RECONCILED",
+    "meter_status": "MATCH",
+    "consumption_status": "MATCH",
+    "bill_arithmetic_status": "MATCH",
+    "calculated_consumption": "0",
+    "consumption_discrepancy": "0",
+    "expected_bill_total": "250.00",
+    "bill_total_discrepancy": "0.00",
+    "discrepancy_categories": [],
+    "missing_information": [],
+    "unverifiable_items": [],
+    "has_verified_discrepancy": false
+  }
+}

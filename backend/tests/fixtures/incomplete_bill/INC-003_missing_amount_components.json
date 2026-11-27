@@ -1,0 +1,58 @@
+{
+  "fixture_id": "INC-003",
+  "category": "incomplete_bill",
+  "scenario_description": "Missing arrears and adjustments prevent full bill arithmetic reconciliation (components_complete unset).",
+  "is_synthetic": true,
+  "verification_methodology": "energy_charges+fixed_charges+taxes=6000.00 but arrears and adjustments are null so cannot compare to 6000.00 amount_payable; unverifiable_items includes amounts.arrears, amounts.adjustments. Meter/consumption: (12968-12540)*1=428 match.",
+  "rounding_tolerance": "0.00",
+  "input_bill": {
+    "provider": "SYNTHETIC_DISCO_A",
+    "reference_number": "00010020030010",
+    "meter_number": "00090010",
+    "solar_net_metering": false,
+    "billing_period": {
+      "billing_month": "2026-10",
+      "start_date": "2026-09-01",
+      "end_date": "2026-10-01",
+      "billing_days": 30,
+      "issue_date": "2026-10-03",
+      "due_date": "2026-10-18"
+    },
+    "meter_readings": {
+      "previous_reading": "12540",
+      "current_reading": "12968",
+      "meter_multiplier": "1",
+      "units_billed": "428"
+    },
+    "amounts": {
+      "energy_charges": "5000.00",
+      "fixed_charges": "200.00",
+      "taxes": "800.00",
+      "arrears": null,
+      "adjustments": null,
+      "amount_payable": "6000.00",
+      "currency": "PKR"
+    }
+  },
+  "expected_validation": {
+    "status": "VALID",
+    "error_codes": [],
+    "warning_codes": [],
+    "missing_required_fields": [],
+    "confirmation_fields": []
+  },
+  "expected_reconciliation": {
+    "overall_status": "INCOMPLETE",
+    "meter_status": "MATCH",
+    "consumption_status": "MATCH",
+    "bill_arithmetic_status": "INCOMPLETE",
+    "calculated_consumption": "428",
+    "consumption_discrepancy": "0",
+    "expected_bill_total": null,
+    "bill_total_discrepancy": null,
+    "discrepancy_categories": ["MISSING_INFORMATION"],
+    "missing_information": ["amounts.arrears", "amounts.adjustments"],
+    "unverifiable_items": ["amounts.adjustments", "amounts.arrears"],
+    "has_verified_discrepancy": false
+  }
+}

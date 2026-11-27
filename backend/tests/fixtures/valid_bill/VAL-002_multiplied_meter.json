@@ -1,0 +1,60 @@
+{
+  "fixture_id": "VAL-002",
+  "category": "valid_bill",
+  "scenario_description": "Synthetic bill with meter multiplier 2 where multiplied consumption and subtotal-avoiding arithmetic reconcile.",
+  "is_synthetic": true,
+  "verification_methodology": "Hand calculation: (10450 - 10100) * 2 = 350 * 2 = 700 units; 14000.00 + 500.00 + 2100.00 + 0.00 + 0.00 = 16600.00 (current_charges=16600.00 not double-counted).",
+  "rounding_tolerance": "0.00",
+  "input_bill": {
+    "provider": "SYNTHETIC_DISCO_A",
+    "reference_number": "00010020030002",
+    "consumer_name": "Synthetic Consumer B",
+    "meter_number": "00090002",
+    "solar_net_metering": false,
+    "billing_period": {
+      "billing_month": "OCT-2026",
+      "start_date": "2026-09-01",
+      "end_date": "2026-10-01",
+      "billing_days": 30,
+      "issue_date": "2026-10-03",
+      "due_date": "2026-10-18"
+    },
+    "meter_readings": {
+      "previous_reading": "10100",
+      "current_reading": "10450",
+      "meter_multiplier": "2",
+      "units_billed": "700"
+    },
+    "amounts": {
+      "energy_charges": "14000.00",
+      "fixed_charges": "500.00",
+      "taxes": "2100.00",
+      "current_charges": "16600.00",
+      "arrears": "0.00",
+      "adjustments": "0.00",
+      "amount_payable": "16600.00",
+      "currency": "PKR"
+    }
+  },
+  "expected_validation": {
+    "status": "VALID",
+    "error_codes": [],
+    "warning_codes": [],
+    "missing_required_fields": [],
+    "confirmation_fields": []
+  },
+  "expected_reconciliation": {
+    "overall_status": "RECONCILED",
+    "meter_status": "MATCH",
+    "consumption_status": "MATCH",
+    "bill_arithmetic_status": "MATCH",
+    "calculated_consumption": "700",
+    "consumption_discrepancy": "0",
+    "expected_bill_total": "16600.00",
+    "bill_total_discrepancy": "0.00",
+    "discrepancy_categories": [],
+    "missing_information": [],
+    "unverifiable_items": [],
+    "has_verified_discrepancy": false
+  }
+}

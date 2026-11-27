@@ -1,0 +1,58 @@
+{
+  "fixture_id": "CONS-002",
+  "category": "consumption_mismatch",
+  "scenario_description": "Billed units omit meter multiplier 3 (200 billed vs 600 calculated).",
+  "is_synthetic": true,
+  "verification_methodology": "Hand calculation: (5200 - 5000) * 3 = 600 units; 200 - 600 = -400 units discrepancy. Amounts sum to 5000.00 == 5000.00.",
+  "rounding_tolerance": "0.00",
+  "input_bill": {
+    "provider": "SYNTHETIC_DISCO_A",
+    "reference_number": "00010020030005",
+    "meter_number": "00090005",
+    "solar_net_metering": false,
+    "billing_period": {
+      "billing_month": "2026-10",
+      "start_date": "2026-09-01",
+      "end_date": "2026-10-01",
+      "billing_days": 30,
+      "issue_date": "2026-10-03",
+      "due_date": "2026-10-18"
+    },
+    "meter_readings": {
+      "previous_reading": "5000",
+      "current_reading": "5200",
+      "meter_multiplier": "3",
+      "units_billed": "200"
+    },
+    "amounts": {
+      "energy_charges": "4000.00",
+      "fixed_charges": "200.00",
+      "taxes": "800.00",
+      "arrears": "0.00",
+      "adjustments": "0.00",
+      "amount_payable": "5000.00",
+      "currency": "PKR"
+    }
+  },
+  "expected_validation": {
+    "status": "INVALID",
+    "error_codes": ["UNITS_MISMATCH"],
+    "warning_codes": [],
+    "missing_required_fields": [],
+    "confirmation_fields": []
+  },
+  "expected_reconciliation": {
+    "overall_status": "DISCREPANCY_FOUND",
+    "meter_status": "MATCH",
+    "consumption_status": "MISMATCH",
+    "bill_arithmetic_status": "MATCH",
+    "calculated_consumption": "600",
+    "consumption_discrepancy": "-400",
+    "expected_bill_total": "5000.00",
+    "bill_total_discrepancy": "0.00",
+    "discrepancy_categories": ["CONSUMPTION_INCONSISTENCY"],
+    "missing_information": [],
+    "unverifiable_items": [],
+    "has_verified_discrepancy": true
+  }
+}

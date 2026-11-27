@@ -1,0 +1,58 @@
+{
+  "fixture_id": "INC-001",
+  "category": "incomplete_bill",
+  "scenario_description": "Missing meter multiplier; consumption and meter reconciliation cannot proceed.",
+  "is_synthetic": true,
+  "verification_methodology": "Multiplier is null so consumption = unknown. Amounts: 5000+200+800+0+0 = 6000.00 matches.",
+  "rounding_tolerance": "0.00",
+  "input_bill": {
+    "provider": "SYNTHETIC_DISCO_A",
+    "reference_number": "00010020030008",
+    "meter_number": "00090008",
+    "solar_net_metering": false,
+    "billing_period": {
+      "billing_month": "2026-10",
+      "start_date": "2026-09-01",
+      "end_date": "2026-10-01",
+      "billing_days": 30,
+      "issue_date": "2026-10-03",
+      "due_date": "2026-10-18"
+    },
+    "meter_readings": {
+      "previous_reading": "12540",
+      "current_reading": "12968",
+      "meter_multiplier": null,
+      "units_billed": "428"
+    },
+    "amounts": {
+      "energy_charges": "5000.00",
+      "fixed_charges": "200.00",
+      "taxes": "800.00",
+      "arrears": "0.00",
+      "adjustments": "0.00",
+      "amount_payable": "6000.00",
+      "currency": "PKR"
+    }
+  },
+  "expected_validation": {
+    "status": "INSUFFICIENT_DATA",
+    "error_codes": ["MISSING_REQUIRED_FIELD"],
+    "warning_codes": [],
+    "missing_required_fields": ["meter_readings.meter_multiplier"],
+    "confirmation_fields": []
+  },
+  "expected_reconciliation": {
+    "overall_status": "INCOMPLETE",
+    "meter_status": "INCOMPLETE",
+    "consumption_status": "INCOMPLETE",
+    "bill_arithmetic_status": "MATCH",
+    "calculated_consumption": null,
+    "consumption_discrepancy": null,
+    "expected_bill_total": "6000.00",
+    "bill_total_discrepancy": "0.00",
+    "discrepancy_categories": ["MISSING_INFORMATION"],
+    "missing_information": ["meter_readings.meter_multiplier"],
+    "unverifiable_items": ["meter_readings.meter_multiplier"],
+    "has_verified_discrepancy": false
+  }
+}

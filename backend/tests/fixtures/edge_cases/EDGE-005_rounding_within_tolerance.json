@@ -1,0 +1,58 @@
+{
+  "fixture_id": "EDGE-005",
+  "category": "edge_cases",
+  "scenario_description": "Rounding residual (0.40) within configured tolerance (0.50) produces MATCH with limitation note.",
+  "is_synthetic": true,
+  "verification_methodology": "Hand calculation: (12968-12540)*1=428 units match; 1000.10 + 200.20 + 300.30 + 0.00 + 0.00 = 1500.60 vs amount_payable 1501.00; diff=0.40 within tolerance 0.50.",
+  "rounding_tolerance": "0.50",
+  "input_bill": {
+    "provider": "SYNTHETIC_DISCO_A",
+    "reference_number": "00010020030017",
+    "meter_number": "00090017",
+    "solar_net_metering": false,
+    "billing_period": {
+      "billing_month": "2026-10",
+      "start_date": "2026-09-01",
+      "end_date": "2026-10-01",
+      "billing_days": 30,
+      "issue_date": "2026-10-03",
+      "due_date": "2026-10-18"
+    },
+    "meter_readings": {
+      "previous_reading": "12540",
+      "current_reading": "12968",
+      "meter_multiplier": "1",
+      "units_billed": "428"
+    },
+    "amounts": {
+      "energy_charges": "1000.10",
+      "fixed_charges": "200.20",
+      "taxes": "300.30",
+      "arrears": "0.00",
+      "adjustments": "0.00",
+      "amount_payable": "1501.00",
+      "currency": "PKR"
+    }
+  },
+  "expected_validation": {
+    "status": "VALID_WITH_WARNINGS",
+    "error_codes": [],
+    "warning_codes": ["UNEXPLAINED_AMOUNT_DIFFERENCE"],
+    "missing_required_fields": [],
+    "confirmation_fields": []
+  },
+  "expected_reconciliation": {
+    "overall_status": "RECONCILED_WITH_LIMITATIONS",
+    "meter_status": "MATCH",
+    "consumption_status": "MATCH",
+    "bill_arithmetic_status": "MATCH",
+    "calculated_consumption": "428",
+    "consumption_discrepancy": "0",
+    "expected_bill_total": "1500.60",
+    "bill_total_discrepancy": "0.40",
+    "discrepancy_categories": ["ARITHMETIC_INCONSISTENCY"],
+    "missing_information": [],
+    "unverifiable_items": [],
+    "has_verified_discrepancy": false
+  }
+}

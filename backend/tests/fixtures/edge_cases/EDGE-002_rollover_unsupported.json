@@ -1,0 +1,58 @@
+{
+  "fixture_id": "EDGE-002",
+  "category": "edge_cases",
+  "scenario_description": "Current reading below previous reading; rollover/reset rules are unsupported so consumption and meter checks are incomplete.",
+  "is_synthetic": true,
+  "verification_methodology": "current_reading 120 < previous_reading 99950; rollover not supported — engine returns UNSUPPORTED_CALCULATION. Amounts: 5000+200+800+0+0=6000.00 match.",
+  "rounding_tolerance": "0.00",
+  "input_bill": {
+    "provider": "SYNTHETIC_DISCO_A",
+    "reference_number": "00010020030014",
+    "meter_number": "00090014",
+    "solar_net_metering": false,
+    "billing_period": {
+      "billing_month": "2026-10",
+      "start_date": "2026-09-01",
+      "end_date": "2026-10-01",
+      "billing_days": 30,
+      "issue_date": "2026-10-03",
+      "due_date": "2026-10-18"
+    },
+    "meter_readings": {
+      "previous_reading": "99950",
+      "current_reading": "120",
+      "meter_multiplier": "1",
+      "units_billed": "170"
+    },
+    "amounts": {
+      "energy_charges": "5000.00",
+      "fixed_charges": "200.00",
+      "taxes": "800.00",
+      "arrears": "0.00",
+      "adjustments": "0.00",
+      "amount_payable": "6000.00",
+      "currency": "PKR"
+    }
+  },
+  "expected_validation": {
+    "status": "INVALID",
+    "error_codes": ["CURRENT_READING_BELOW_PREVIOUS"],
+    "warning_codes": [],
+    "missing_required_fields": [],
+    "confirmation_fields": []
+  },
+  "expected_reconciliation": {
+    "overall_status": "INCOMPLETE",
+    "meter_status": "INCOMPLETE",
+    "consumption_status": "INCOMPLETE",
+    "bill_arithmetic_status": "MATCH",
+    "calculated_consumption": null,
+    "consumption_discrepancy": null,
+    "expected_bill_total": "6000.00",
+    "bill_total_discrepancy": "0.00",
+    "discrepancy_categories": ["UNSUPPORTED_CALCULATION"],
+    "missing_information": [],
+    "unverifiable_items": ["CURRENT_READING_BELOW_PREVIOUS: meter_readings.current_reading"],
+    "has_verified_discrepancy": false
+  }
+}

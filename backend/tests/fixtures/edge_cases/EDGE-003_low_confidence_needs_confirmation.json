@@ -1,0 +1,66 @@
+{
+  "fixture_id": "EDGE-003",
+  "category": "edge_cases",
+  "scenario_description": "Low-confidence extracted current_reading requires user confirmation before reconciliation.",
+  "is_synthetic": true,
+  "verification_methodology": "confidence 0.42 < 0.60 threshold; field flagged for confirmation. Amounts: 5000+200+800+0+0=6000 match. Meter/consumption need confirmation first.",
+  "rounding_tolerance": "0.00",
+  "input_bill": {
+    "provider": "SYNTHETIC_DISCO_A",
+    "reference_number": "00010020030015",
+    "meter_number": "00090015",
+    "solar_net_metering": false,
+    "billing_period": {
+      "billing_month": "2026-10",
+      "start_date": "2026-09-01",
+      "end_date": "2026-10-01",
+      "billing_days": 30,
+      "issue_date": "2026-10-03",
+      "due_date": "2026-10-18"
+    },
+    "meter_readings": {
+      "previous_reading": "12540",
+      "current_reading": "12968",
+      "meter_multiplier": "1",
+      "units_billed": "428"
+    },
+    "amounts": {
+      "energy_charges": "5000.00",
+      "fixed_charges": "200.00",
+      "taxes": "800.00",
+      "arrears": "0.00",
+      "adjustments": "0.00",
+      "amount_payable": "6000.00",
+      "currency": "PKR"
+    },
+    "raw_extracted_fields": {
+      "meter_readings.current_reading": {
+        "value": "12968",
+        "raw_value": "12968",
+        "confidence": 0.42,
+        "evidence": "Faint digit on page 1"
+      }
+    }
+  },
+  "expected_validation": {
+    "status": "REQUIRES_USER_CONFIRMATION",
+    "error_codes": [],
+    "warning_codes": [],
+    "missing_required_fields": [],
+    "confirmation_fields": ["meter_readings.current_reading"]
+  },
+  "expected_reconciliation": {
+    "overall_status": "NEEDS_CONFIRMATION",
+    "meter_status": "NEEDS_CONFIRMATION",
+    "consumption_status": "NEEDS_CONFIRMATION",
+    "bill_arithmetic_status": "MATCH",
+    "calculated_consumption": null,
+    "consumption_discrepancy": null,
+    "expected_bill_total": "6000.00",
+    "bill_total_discrepancy": "0.00",
+    "discrepancy_categories": ["USER_CONFIRMATION_REQUIRED"],
+    "missing_information": [],
+    "unverifiable_items": [],
+    "has_verified_discrepancy": false
+  }
+}
