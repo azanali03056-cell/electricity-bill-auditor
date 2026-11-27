@@ -1,0 +1,97 @@
+/*
+ * Design tokens for Electricity Bill Auditor & Complaint Agent.
+ * Warm off-white / neutral public-utility & consumer-finance palette.
+ */
+
+:root {
+  /* Surfaces */
+  --color-bg-canvas: #f8f7f4;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f1efe9;
+  --color-bg-sidebar: #14213d;
+  --color-bg-sidebar-hover: #1d2f54;
+  --color-bg-sidebar-active: #253b68;
+
+  /* Typography */
+  --color-ink-primary: #14213d;
+  --color-ink-secondary: #3b485e;
+  --color-ink-muted: #5c697e;
+  --color-ink-inverse: #f8f7f4;
+  --color-ink-sidebar-muted: #cbd5e1;
+
+  /* Brand & Interaction */
+  --color-accent-primary: #1e3a5f;
+  --color-accent-primary-hover: #162d4a;
+  --color-accent-primary-active: #0f2036;
+  --color-focus-ring: #2563eb;
+
+  /* Borders */
+  --color-border-default: #e2dfd7;
+  --color-border-strong: #c9c4b8;
+  --color-border-subtle: #edeae2;
+
+  /* Semantic: Verified / Success */
+  --color-verified-fg: #185c37;
+  --color-verified-bg: #eef8f2;
+  --color-verified-border: #b6dfc5;
+
+  /* Semantic: Warning / Needs Confirmation */
+  --color-warning-fg: #8c5000;
+  --color-warning-bg: #fef8eb;
+  --color-warning-border: #f4d68c;
+
+  /* Semantic: Error / Mismatch */
+  --color-error-fg: #a61d17;
+  --color-error-bg: #fdf1f0;
+  --color-error-border: #f3c1bd;
+
+  /* Semantic: Neutral / Unverifiable */
+  --color-neutral-fg: #3b485e;
+  --color-neutral-bg: #f1f3f6;
+  --color-neutral-border: #cfd6e0;
+
+  /* Typography Stacks (local system fonts — no fragile external network font dependency) */
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 1.875rem;    /* 30px */
+
+  /* Font Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+
+  /* Radii (restrained, utility-grade) */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(20, 33, 61, 0.04);
+  --shadow-sm: 0 1px 3px rgba(20, 33, 61, 0.06), 0 1px 2px rgba(20, 33, 61, 0.04);
+  --shadow-md: 0 4px 10px rgba(20, 33, 61, 0.07);
+
+  /* Layout Widths */
+  --layout-sidebar-width: 16rem;     /* 256px */
+  --layout-header-height: 3.75rem;   /* 60px */
+  --layout-content-max: 72rem;       /* 1152px */
+}
