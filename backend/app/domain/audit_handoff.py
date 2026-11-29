@@ -14,6 +14,7 @@ from app.domain.bill_schemas import (
     BillAmounts,
     BillingPeriod,
     ElectricityBill,
+    ExtractedField,
     MeterReadings,
 )
 from app.domain.bill_validation import validate_bill
@@ -22,7 +23,9 @@ from app.domain.review_schemas import (
     AuditReadinessAssessment,
     BillReview,
     ConfirmedBillData,
+    ReviewFieldState,
 )
+from app.domain.schemas import FieldStatus
 
 
 def _safe_decimal(value: Any) -> Decimal | None:
@@ -73,13 +76,74 @@ def _get_confirmed_value(confirmed_fields: dict[str, Any], key: str) -> Any:
     return confirmed_fields.get(key)
 
 
+def _build_raw_extracted_fields_from_review(
+    review: BillReview,
+) -> dict[str, ExtractedField]:
+    """Translate consumer review fields into ExtractedField metadata.
+
+    Preserves original extraction confidence, raw text, and evidence while
+    propagating authoritative consumer confirmation/correction/missing state.
+    """
+    extracted_fields: dict[str, ExtractedField] = {}
+    for field_name, rf in review.review_fields.items():
+        if rf.review_state in {ReviewFieldState.CONFIRMED, ReviewFieldState.CORRECTED}:
+            if rf.current_value is not None:
+                extracted_fields[field_name] = ExtractedField(
+                    field_name=field_name,
+                    value=rf.current_value,
+                    raw_value=rf.original_raw_text,
+                    confidence=rf.extraction_confidence,
+                    evidence=rf.evidence_snippet,
+                    requires_confirmation=False,
+                    confirmed_by_user=True,
+                    status=FieldStatus.CONFIRMED,
+                )
+            else:
+                extracted_fields[field_name] = ExtractedField(
+                    field_name=field_name,
+                    value=None,
+                    raw_value=rf.original_raw_text,
+                    confidence=rf.extraction_confidence,
+                    evidence=rf.evidence_snippet,
+                    requires_confirmation=False,
+                    confirmed_by_user=False,
+                    status=FieldStatus.MISSING,
+                )
+        elif rf.review_state == ReviewFieldState.MISSING:
+            extracted_fields[field_name] = ExtractedField(
+                field_name=field_name,
+                value=None,
+                raw_value=rf.original_raw_text,
+                confidence=rf.extraction_confidence,
+                evidence=rf.evidence_snippet,
+                requires_confirmation=False,
+                confirmed_by_user=False,
+                status=FieldStatus.MISSING,
+            )
+        else:
+            extracted_fields[field_name] = ExtractedField(
+                field_name=field_name,
+                value=rf.current_value,
+                raw_value=rf.original_raw_text,
+                confidence=rf.extraction_confidence,
+                evidence=rf.evidence_snippet,
+                requires_confirmation=True,
+                confirmed_by_user=False,
+                status=FieldStatus.NEEDS_CONFIRMATION,
+            )
+    return extracted_fields
+
+
 def build_electricity_bill_from_confirmed(
     confirmed: ConfirmedBillData,
+    review: BillReview | None = None,
 ) -> ElectricityBill:
     """Reconstruct an ElectricityBill from confirmed review fields.
 
     Does not invent missing values — fields that were marked missing
-    remain None in the resulting bill.
+    remain None in the resulting bill. When ``review`` is supplied,
+    extraction metadata and consumer confirmation states are preserved on
+    ``raw_extracted_fields``.
     """
     cf = confirmed.confirmed_fields
 
@@ -129,6 +193,12 @@ def build_electricity_bill_from_confirmed(
         currency=_safe_str(cf.get("amounts.currency")),
     )
 
+    raw_extracted_fields = (
+        _build_raw_extracted_fields_from_review(review)
+        if review is not None
+        else {}
+    )
+
     return ElectricityBill(
         provider=_safe_str(cf.get("provider")),
         reference_number=_safe_str(cf.get("reference_number")),
@@ -141,6 +211,7 @@ def build_electricity_bill_from_confirmed(
         billing_period=billing_period,
         meter_readings=meter_readings,
         amounts=amounts,
+        raw_extracted_fields=raw_extracted_fields,
     )
 
 
@@ -153,7 +224,7 @@ def prepare_audit_handoff(
     Returns a dict containing the reconstructed bill, its validation,
     and the readiness assessment. The caller (API route) serializes it.
     """
-    bill = build_electricity_bill_from_confirmed(confirmed)
+    bill = build_electricity_bill_from_confirmed(confirmed, review=review)
     validation = validate_bill(bill)
     readiness = assess_audit_readiness(review)
 

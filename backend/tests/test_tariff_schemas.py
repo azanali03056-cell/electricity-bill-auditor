@@ -20,7 +20,16 @@ from decimal import Decimal
 import pytest
 
 from app.domain.tariff_schemas import (
+    BillingPeriod,
+    CalculationEligibilityResult,
     ConsumerCategoryType,
+    DatasetRevision,
+    FixedChargeBasis,
+    FixedChargeRule,
+    SlabCalculationMethod,
+    TariffAdjustmentSchedule,
+    TariffAdjustmentType,
+    TariffCondition,
     TariffDataset,
     TariffEntry,
     TariffLookupOutcome,
@@ -28,7 +37,9 @@ from app.domain.tariff_schemas import (
     TariffSlab,
     TariffSource,
     TariffVerificationStatus,
+    TaxCalculationBasis,
     TaxOrLevyRule,
+    VerificationStage,
     lookup_tariff,
 )
 

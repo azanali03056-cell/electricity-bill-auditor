@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.audit_routes import audit_router
 from app.api.extraction_routes import extraction_router
 from app.api.review_routes import review_router
 from app.api.routes import router
@@ -43,6 +44,7 @@ app.include_router(router)
 app.include_router(upload_router)
 app.include_router(extraction_router)
 app.include_router(review_router)
+app.include_router(audit_router)
 
 
 @app.get("/health", tags=["system"])

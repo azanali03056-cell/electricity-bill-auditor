@@ -19,7 +19,7 @@ from app.extraction.provider import ExtractionError, ExtractionProvider
 from app.extraction.schemas import BillExtractionResponse
 from app.storage.base import StorageError
 from app.storage.factory import get_document_storage
-from app.storage.review_store import LocalReviewStore
+from app.storage.review_store import LocalReviewStore, ReviewStoreError
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ async def extract_bill_endpoint(
         upload_settings = UploadSettings.from_env()
         gemini_settings = get_gemini_settings()
         storage = get_document_storage(upload_settings)
-        return await extract_bill_for_upload(
+        result = await extract_bill_for_upload(
             storage=storage,
             provider=provider,
             upload_id=upload_id,
@@ -79,15 +79,63 @@ async def extract_bill_endpoint(
             "An unexpected error occurred while extracting bill fields.",
         )
 
-    # Auto-create a review session from the extraction response
+    if result.upload_id != upload_id:
+        logger.error(
+            "Extraction response upload_id mismatch: requested %s, received %s",
+            upload_id,
+            result.upload_id,
+        )
+        return _error_response(
+            500,
+            "EXTRACTION_UPLOAD_ID_MISMATCH",
+            "The extraction result did not match the requested upload. "
+            "No review session was created.",
+        )
+
+    if not result.fields:
+        logger.warning("Extraction returned no usable fields for upload %s", upload_id)
+        return _error_response(
+            502,
+            "EXTRACTION_NO_USABLE_FIELDS",
+            "Bill fields could not be extracted, so no review session was created. "
+            "Please retry with a clearer document.",
+        )
+
+    # Create the consumer review before returning so the frontend can immediately
+    # retrieve it. Preserve an existing review so retries cannot erase corrections.
     try:
-        upload_settings = UploadSettings.from_env()
         review_store = LocalReviewStore(upload_settings.local_upload_dir)
-        review = create_review_from_extraction(result)
-        review_store.save_review(review)
-        logger.info("Created review session for upload %s (v%d)", upload_id, review.version)
+        if review_store.review_exists(upload_id):
+            logger.info(
+                "Review session already exists for upload %s; preserving it.", upload_id
+            )
+        else:
+            review = create_review_from_extraction(result)
+            review_store.save_review(review)
+            logger.info(
+                "Created review session for upload %s (v%d)",
+                upload_id,
+                review.version,
+            )
+    except ReviewStoreError as exc:
+        logger.error(
+            "Failed to persist review session for upload %s: %s", upload_id, exc.code
+        )
+        return _error_response(
+            503,
+            "REVIEW_PERSISTENCE_FAILED",
+            "Bill fields were extracted, but the consumer review session could not be "
+            "saved. No review is available; please retry.",
+        )
     except Exception:
-        # Non-fatal: review can be created later via GET if this fails
-        logger.warning("Failed to auto-create review session for upload %s", upload_id, exc_info=True)
+        logger.exception(
+            "Unexpected error creating review session for upload %s", upload_id
+        )
+        return _error_response(
+            500,
+            "REVIEW_CREATION_FAILED",
+            "Bill fields were extracted, but the consumer review session could not be "
+            "created. Please retry.",
+        )
 
     return result

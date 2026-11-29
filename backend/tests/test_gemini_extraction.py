@@ -34,6 +34,7 @@ from app.extraction.response_parser import parse_gemini_json
 from app.main import app
 from app.storage.base import StorageUnavailableError, StoredObjectMetadata
 from app.storage.local import LocalDocumentStorage
+from app.storage.review_store import LocalReviewStore, ReviewStoreError
 
 VALID_PDF = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n"
 VALID_JPEG = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00" + (b"\x00" * 16) + b"\xff\xd9"
@@ -496,6 +497,179 @@ class TestExtractionEndpoint:
         assert "meter_readings.previous_reading" in data["ambiguous_fields"]
         assert "meter_readings.current_reading" in data["missing_fields"]
         assert any("Unreadable pages" in w for w in data["limitations"])
+
+    def test_extraction_creates_review_and_get_review_succeeds(
+        self, client: TestClient, upload_env: Path
+    ) -> None:
+        upload_id, token = self._upload_sample(
+            client, "bill.pdf", VALID_PDF, "application/pdf"
+        )
+        stub = _StubExtractionProvider(raw_json=_sample_extraction_json())
+        app.dependency_overrides[get_extraction_provider] = lambda: stub
+
+        resp = client.post(
+            f"/api/v1/bills/{upload_id}/extract",
+            headers={"X-Upload-Token": token},
+        )
+        assert resp.status_code == 200
+        extraction = resp.json()
+
+        review_file = upload_env / "reviews" / f"{upload_id}_review.json"
+        assert review_file.exists()
+
+        review_resp = client.get(
+            f"/api/v1/bills/{upload_id}/review",
+            headers={"X-Upload-Token": token},
+        )
+        assert review_resp.status_code == 200
+        review = review_resp.json()
+
+        assert review["upload_id"] == upload_id
+        assert review["version"] == 1
+        assert review["extraction_status"] == extraction["extraction_status"]
+        assert review["provider_metadata"] == extraction["provider_metadata"]
+        assert review["limitations"] == extraction["limitations"]
+
+        provider_field = review["review_fields"]["provider"]
+        assert provider_field["original_extracted_value"] == "EXAMPLE_DISCO"
+        assert provider_field["original_raw_text"] == "EXAMPLE_DISCO"
+        assert provider_field["normalized_extracted_value"] == "EXAMPLE_DISCO"
+        assert provider_field["extraction_confidence"] == 0.98
+        assert provider_field["evidence_snippet"] == "EXAMPLE_DISCO"
+        assert provider_field["page_number"] == 1
+        assert provider_field["extraction_status"] == "EXTRACTED"
+        assert provider_field["current_value"] == "EXAMPLE_DISCO"
+        assert provider_field["review_state"] == "NOT_REVIEWED"
+
+        payable_field = review["review_fields"]["amounts.amount_payable"]
+        assert payable_field["original_raw_text"] == "12,450.50"
+        assert payable_field["normalized_extracted_value"] == "12450.50"
+        assert payable_field["current_value"] == "12450.50"
+
+    def test_invalid_token_rejected_and_no_review_created(
+        self, client: TestClient, upload_env: Path
+    ) -> None:
+        upload_id, token = self._upload_sample(
+            client, "bill.pdf", VALID_PDF, "application/pdf"
+        )
+        stub = _StubExtractionProvider(raw_json=_sample_extraction_json())
+        app.dependency_overrides[get_extraction_provider] = lambda: stub
+
+        resp = client.post(
+            f"/api/v1/bills/{upload_id}/extract",
+            headers={"X-Upload-Token": "wrong-token"},
+        )
+        assert resp.status_code == 403
+        assert not (upload_env / "reviews" / f"{upload_id}_review.json").exists()
+
+        review_resp = client.get(
+            f"/api/v1/bills/{upload_id}/review",
+            headers={"X-Upload-Token": token},
+        )
+        assert review_resp.status_code == 404
+        assert review_resp.json()["error"]["code"] == "REVIEW_NOT_FOUND"
+
+    def test_empty_extraction_does_not_create_review(
+        self, client: TestClient, upload_env: Path
+    ) -> None:
+        upload_id, token = self._upload_sample(
+            client, "bill.pdf", VALID_PDF, "application/pdf"
+        )
+        stub = _StubExtractionProvider(raw_json=json.dumps({"fields": []}))
+        app.dependency_overrides[get_extraction_provider] = lambda: stub
+
+        resp = client.post(
+            f"/api/v1/bills/{upload_id}/extract",
+            headers={"X-Upload-Token": token},
+        )
+        assert resp.status_code == 502
+        assert resp.json()["error"]["code"] == "EXTRACTION_NO_USABLE_FIELDS"
+        assert not (upload_env / "reviews" / f"{upload_id}_review.json").exists()
+
+    def test_review_persistence_failure_returns_explicit_error(
+        self,
+        client: TestClient,
+        upload_env: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        upload_id, token = self._upload_sample(
+            client, "bill.pdf", VALID_PDF, "application/pdf"
+        )
+        stub = _StubExtractionProvider(raw_json=_sample_extraction_json())
+        app.dependency_overrides[get_extraction_provider] = lambda: stub
+
+        def fail_to_persist(self, review) -> None:
+            raise ReviewStoreError(
+                "REVIEW_STORE_WRITE_FAILED",
+                "Simulated review persistence failure.",
+            )
+
+        monkeypatch.setattr(
+            LocalReviewStore,
+            "save_review",
+            fail_to_persist,
+        )
+
+        resp = client.post(
+            f"/api/v1/bills/{upload_id}/extract",
+            headers={"X-Upload-Token": token},
+        )
+        assert resp.status_code == 503
+        assert resp.json()["error"]["code"] == "REVIEW_PERSISTENCE_FAILED"
+        assert "No review is available" in resp.json()["error"]["message"]
+        assert not (upload_env / "reviews" / f"{upload_id}_review.json").exists()
+
+    def test_repeated_extraction_preserves_review_and_corrections(
+        self, client: TestClient, upload_env: Path
+    ) -> None:
+        upload_id, token = self._upload_sample(
+            client, "bill.pdf", VALID_PDF, "application/pdf"
+        )
+        stub = _StubExtractionProvider(raw_json=_sample_extraction_json())
+        app.dependency_overrides[get_extraction_provider] = lambda: stub
+        headers = {"X-Upload-Token": token}
+
+        first = client.post(f"/api/v1/bills/{upload_id}/extract", headers=headers)
+        assert first.status_code == 200
+
+        initial = client.get(f"/api/v1/bills/{upload_id}/review", headers=headers)
+        assert initial.status_code == 200
+        initial_version = initial.json()["version"]
+
+        patch = client.patch(
+            f"/api/v1/bills/{upload_id}/review/fields",
+            headers=headers,
+            json={
+                "updates": [
+                    {
+                        "field_name": "provider",
+                        "action": "correct",
+                        "new_value": "LESCO",
+                        "reason": "Consumer correction",
+                    }
+                ],
+                "version": initial_version,
+            },
+        )
+        assert patch.status_code == 200
+
+        corrected = client.get(f"/api/v1/bills/{upload_id}/review", headers=headers)
+        assert corrected.status_code == 200
+        corrected_data = corrected.json()
+        corrected_version = corrected_data["version"]
+        assert corrected_data["review_fields"]["provider"]["current_value"] == "LESCO"
+        assert corrected_data["review_fields"]["provider"]["review_state"] == "CORRECTED"
+
+        second = client.post(f"/api/v1/bills/{upload_id}/extract", headers=headers)
+        assert second.status_code == 200
+
+        after = client.get(f"/api/v1/bills/{upload_id}/review", headers=headers)
+        assert after.status_code == 200
+        after_data = after.json()
+        assert after_data["version"] == corrected_version
+        assert after_data["review_fields"]["provider"]["current_value"] == "LESCO"
+        assert after_data["review_fields"]["provider"]["review_state"] == "CORRECTED"
+        assert len(after_data["corrections_history"]) == 1
 
     def test_auth_missing_expired_and_storage_failure(
         self,
